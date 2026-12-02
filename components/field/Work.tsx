@@ -59,7 +59,7 @@ const PROJECTS: Project[] = [
       "A training app I designed, built and deployed on my own. Claude writes each user's plan, leaves a note after every workout and adjusts the plan weekly. Weights go up automatically when you earn it.",
     figures: [
       { value: "3", label: "Claude-powered features" },
-      { value: "12", label: "local Ghanaian foods" },
+      { value: "+2.5 kg", label: "automatic weight increases" },
       { value: "Solo", label: "design to deploy" },
     ],
     stack: "React Native · Expo · Rails · Sidekiq · Claude API",
