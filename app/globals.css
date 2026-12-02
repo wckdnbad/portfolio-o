@@ -18,6 +18,36 @@
   color-scheme: light;
 }
 
+/*
+  Dark: the same field at night. More commits glow brighter instead of
+  darker, and the green lifts so it still reads on near-black.
+  Follows the system unless the visitor picks a theme (html[data-theme]).
+*/
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0d100e;
+    --paper-2: #171b18;
+    --ink: #eceee9;
+    --ink-2: #a8afa9;
+    --ink-3: #6b726c;
+    --line: #262b27;
+    --signal: #3fd69a;
+    --signal-soft: #12321f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0d100e;
+  --paper-2: #171b18;
+  --ink: #eceee9;
+  --ink-2: #a8afa9;
+  --ink-3: #6b726c;
+  --line: #262b27;
+  --signal: #3fd69a;
+  --signal-soft: #12321f;
+  color-scheme: dark;
+}
+
 html {
   background: var(--paper);
   color: var(--ink);
@@ -32,6 +62,9 @@ body {
   font-family: var(--font-body), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease;
 }
 
 ::selection {

@@ -60,15 +60,18 @@ export default function CommitField({ days, fromYear, until, introMs = 1600 }: P
     if (!ctx) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const css = getComputedStyle(document.documentElement);
-    const color = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
-    const C = {
-      ink: color("--ink", "#111512"),
-      ink2: color("--ink-2", "#4b524d"),
-      ink3: color("--ink-3", "#8b918c"),
-      line: color("--line", "#d7d8d1"),
-      signal: color("--signal", "#0f6b4a"),
+    const readColors = () => {
+      const css = getComputedStyle(document.documentElement);
+      const color = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
+      return {
+        ink: color("--ink", "#111512"),
+        ink2: color("--ink-2", "#4b524d"),
+        ink3: color("--ink-3", "#8b918c"),
+        line: color("--line", "#d7d8d1"),
+        signal: color("--signal", "#0f6b4a"),
+      };
     };
+    let C = readColors();
 
     const untilDate = new Date(until + "T00:00:00");
     const lastYear = untilDate.getFullYear();
@@ -324,6 +327,19 @@ export default function CommitField({ days, fromYear, until, introMs = 1600 }: P
     const io = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
     io.observe(canvas);
 
+    // Theme changes: pick up the new palette and send a wave down the field.
+    const onTheme = () => {
+      C = readColors();
+      if (!reduce) {
+        ripples.push({ x: width / 2, y: 0, t0: performance.now() });
+        if (ripples.length > 4) ripples.shift();
+      }
+    };
+    const themeObserver = new MutationObserver(onTheme);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    darkQuery.addEventListener("change", onTheme);
+
     const ro = new ResizeObserver(() => {
       if (Math.abs(wrap.clientWidth - width) > 1) layout();
     });
@@ -333,6 +349,8 @@ export default function CommitField({ days, fromYear, until, introMs = 1600 }: P
       cancelAnimationFrame(raf);
       window.clearTimeout(touchTimer);
       io.disconnect();
+      themeObserver.disconnect();
+      darkQuery.removeEventListener("change", onTheme);
       ro.disconnect();
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerleave", onLeave);
@@ -347,7 +365,7 @@ export default function CommitField({ days, fromYear, until, introMs = 1600 }: P
         className="block cursor-crosshair"
         style={{ touchAction: "pan-y" }}
         role="img"
-        aria-label="A field of dots, one per day since January 2023. Darker and larger dots are days with more commits."
+        aria-label="A field of dots, one per day since January 2023. Larger dots are days with more commits."
       />
       {hover && (
         <div

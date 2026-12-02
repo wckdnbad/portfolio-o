@@ -68,7 +68,7 @@ export default function Hero({ days, total, until }: Props) {
       <div className="mt-12 sm:mt-14">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.12em]" style={{ color: "var(--ink-3)" }}>
           <span>
-            One dot per day since 2023<span className="hidden sm:inline"> · darker = more shipped</span>
+            One dot per day since 2023<span className="hidden sm:inline"> · bigger = more shipped</span>
           </span>
           <span className="hidden sm:inline">Move through it · click to send a ripple</span>
           <span className="sm:hidden">Tap a dot</span>

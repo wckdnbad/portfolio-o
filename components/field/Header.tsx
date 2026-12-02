@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ThemeToggle from "./ThemeToggle";
 
 const NAV = [
   { href: "#work", label: "Work" },
@@ -64,6 +65,7 @@ export default function Header() {
           Joel Cyril Odoom
         </a>
 
+        <div className="flex items-center gap-2 sm:gap-5">
         <nav className="hidden items-center gap-6 text-sm sm:flex" style={{ color: "var(--ink-2)" }}>
           {NAV.map((n) => (
             <a key={n.href} href={n.href} className="transition-colors hover:text-[var(--ink)]">
@@ -79,12 +81,14 @@ export default function Header() {
           </a>
         </nav>
 
+        <ThemeToggle />
+
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls="mobile-menu"
-          className="-mr-2 flex h-10 items-center gap-2 rounded-full px-3 font-mono text-[11px] uppercase tracking-[0.12em] sm:hidden"
+          className="-mr-2 flex h-10 items-center gap-2 rounded-full pl-2 pr-3 font-mono text-[11px] uppercase tracking-[0.12em] sm:hidden"
         >
           {open ? "Close" : "Menu"}
           <span aria-hidden className="relative block h-3 w-4">
@@ -98,6 +102,7 @@ export default function Header() {
             />
           </span>
         </button>
+        </div>
       </header>
 
       <div
