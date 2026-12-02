@@ -79,43 +79,66 @@ export default function CommitField({ days, fromYear, until, introMs = 1600 }: P
     let cell = 20;
     let width = 0;
     let dpr = 1;
+    let vertical = false;
     const labels: { year: number; x: number; y: number; total: number }[] = [];
 
     function layout() {
       width = wrap!.clientWidth;
-      cell = Math.min(width / COLS, 26);
-      const gap = cell * 1.3;
-      const gridW = cell * COLS;
-      const left = (width - gridW) / 2;
+      vertical = width < 640;
       dots = [];
       labels.length = 0;
       let order = 0;
-      years.forEach((year, yi) => {
-        const top = yi * (LABEL_H + 7 * cell + gap);
-        let yearTotal = 0;
-        const jan1 = new Date(year, 0, 1);
-        const offset = mondayIndex(jan1);
-        for (let d = new Date(jan1); d.getFullYear() === year && d <= untilDate; d.setDate(d.getDate() + 1)) {
-          const dayOfYear = Math.round((d.getTime() - jan1.getTime()) / 86400000);
-          const col = Math.floor((dayOfYear + offset) / 7);
-          const row = mondayIndex(d);
-          const key = keyOf(d);
-          const count = days[key] ?? 0;
-          yearTotal += count;
-          dots.push({
-            x: left + col * cell + cell / 2,
-            y: top + LABEL_H + row * cell + cell / 2,
-            count,
-            key,
-            order: order++,
-            ox: 0,
-            oy: 0,
-            s: 1,
-          });
-        }
-        labels.push({ year, x: left + cell * 0.25, y: top + 13, total: yearTotal });
-      });
-      const h = years.length * (LABEL_H + 7 * cell) + (years.length - 1) * gap;
+      let h = 0;
+
+      // Each year: weeks run along one axis, weekdays along the other.
+      // Wide screens stack years as horizontal bands; phones set them side by
+      // side as tall columns, which roughly doubles the dot size.
+      if (vertical) {
+        const gapCols = 1.4;
+        const span = years.length * 7 + (years.length - 1) * gapCols;
+        cell = Math.min(width / span, 16);
+        const left = (width - cell * span) / 2;
+        const top = LABEL_H * 2;
+        let maxWeeks = 0;
+        years.forEach((year, yi) => {
+          const x0 = left + yi * (7 + gapCols) * cell;
+          let yearTotal = 0;
+          const jan1 = new Date(year, 0, 1);
+          const offset = mondayIndex(jan1);
+          for (let d = new Date(jan1); d.getFullYear() === year && d <= untilDate; d.setDate(d.getDate() + 1)) {
+            const dayOfYear = Math.round((d.getTime() - jan1.getTime()) / 86400000);
+            const week = Math.floor((dayOfYear + offset) / 7);
+            maxWeeks = Math.max(maxWeeks, week + 1);
+            const key = keyOf(d);
+            const count = days[key] ?? 0;
+            yearTotal += count;
+            dots.push({ x: x0 + mondayIndex(d) * cell + cell / 2, y: top + week * cell + cell / 2, count, key, order: order++, ox: 0, oy: 0, s: 1 });
+          }
+          labels.push({ year, x: x0 + cell * 0.25, y: 13, total: yearTotal });
+        });
+        h = top + maxWeeks * cell;
+      } else {
+        cell = Math.min(width / COLS, 26);
+        const gap = cell * 1.3;
+        const left = (width - cell * COLS) / 2;
+        years.forEach((year, yi) => {
+          const top = yi * (LABEL_H + 7 * cell + gap);
+          let yearTotal = 0;
+          const jan1 = new Date(year, 0, 1);
+          const offset = mondayIndex(jan1);
+          for (let d = new Date(jan1); d.getFullYear() === year && d <= untilDate; d.setDate(d.getDate() + 1)) {
+            const dayOfYear = Math.round((d.getTime() - jan1.getTime()) / 86400000);
+            const col = Math.floor((dayOfYear + offset) / 7);
+            const key = keyOf(d);
+            const count = days[key] ?? 0;
+            yearTotal += count;
+            dots.push({ x: left + col * cell + cell / 2, y: top + LABEL_H + mondayIndex(d) * cell + cell / 2, count, key, order: order++, ox: 0, oy: 0, s: 1 });
+          }
+          labels.push({ year, x: left + cell * 0.25, y: top + 13, total: yearTotal });
+        });
+        h = years.length * (LABEL_H + 7 * cell) + (years.length - 1) * gap;
+      }
+
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas!.width = Math.round(width * dpr);
       canvas!.height = Math.round(h * dpr);
@@ -139,21 +162,19 @@ export default function CommitField({ days, fromYear, until, introMs = 1600 }: P
       return { x: e.clientX - r.left, y: e.clientY - r.top };
     };
 
-    const onMove = (e: PointerEvent) => {
-      const p = toLocal(e);
-      px = p.x;
-      py = p.y;
-      active = true;
-      // nearest dot for the tooltip
+    const pickDot = (x: number, y: number, reach: number) => {
       let best: Dot | null = null;
-      let bestD = cell * 0.75;
+      let bestD = reach;
       for (const d of dots) {
-        const dist = Math.hypot(d.x - px, d.y - py);
+        const dist = Math.hypot(d.x - x, d.y - y);
         if (dist < bestD) {
           bestD = dist;
           best = d;
         }
       }
+      return best;
+    };
+    const showHover = (best: Dot | null) => {
       if (best && best.key !== hoverKey) {
         hoverKey = best.key;
         setHover({ key: best.key, count: best.count, x: best.x, y: best.y });
@@ -162,14 +183,39 @@ export default function CommitField({ days, fromYear, until, introMs = 1600 }: P
         setHover(null);
       }
     };
-    const onLeave = () => {
+
+    let touchTimer = 0;
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      const p = toLocal(e);
+      px = p.x;
+      py = p.y;
+      active = true;
+      showHover(pickDot(px, py, cell * 0.75));
+    };
+    const onLeave = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
       active = false;
       hoverKey = "";
       setHover(null);
     };
     const onDown = (e: PointerEvent) => {
-      if (reduce) return;
       const p = toLocal(e);
+      if (e.pointerType === "touch") {
+        // A tap lights up the lens where the finger landed and names the day;
+        // both fade on their own, since there is no hover on a phone.
+        px = p.x;
+        py = p.y;
+        active = true;
+        showHover(pickDot(p.x, p.y, cell * 1.6));
+        window.clearTimeout(touchTimer);
+        touchTimer = window.setTimeout(() => {
+          active = false;
+          hoverKey = "";
+          setHover(null);
+        }, 2200);
+      }
+      if (reduce) return;
       ripples.push({ x: p.x, y: p.y, t0: performance.now() });
       if (ripples.length > 4) ripples.shift();
     };
@@ -202,7 +248,8 @@ export default function CommitField({ days, fromYear, until, introMs = 1600 }: P
         ctx!.fillText(String(l.year), l.x, l.y);
         const w = ctx!.measureText(String(l.year)).width;
         ctx!.fillStyle = C.ink3;
-        ctx!.fillText(`  ${l.total.toLocaleString("en-GB")} commits`, l.x + w, l.y);
+        if (vertical) ctx!.fillText(l.total.toLocaleString("en-GB"), l.x, l.y + 16);
+        else ctx!.fillText(`  ${l.total.toLocaleString("en-GB")} commits`, l.x + w, l.y);
       }
 
       const R = cell * 5;
@@ -284,6 +331,7 @@ export default function CommitField({ days, fromYear, until, introMs = 1600 }: P
 
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(touchTimer);
       io.disconnect();
       ro.disconnect();
       canvas.removeEventListener("pointermove", onMove);
@@ -305,7 +353,7 @@ export default function CommitField({ days, fromYear, until, introMs = 1600 }: P
         <div
           className="pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-md px-2.5 py-1.5 font-mono text-[11px] shadow-sm"
           style={{
-            left: hover.x,
+            left: `clamp(7.5rem, ${hover.x}px, calc(100% - 7.5rem))`,
             top: hover.y - 44,
             background: "var(--ink)",
             color: "var(--paper)",

@@ -35,7 +35,7 @@ export default function About() {
     <section id="about" className="scroll-mt-24">
       <SectionLabel>About</SectionLabel>
       <div className="grid gap-10 md:grid-cols-[1.2fr_1fr]">
-        <div className="space-y-5 text-[1.15rem] leading-relaxed">
+        <div className="space-y-5 text-[1.05rem] leading-relaxed sm:text-[1.15rem]">
           <p>
             I started on the frontend of Phoenix in 2022, fixing bugs. Four years later I ship whole features, from the
             database to the screen, for software that moves people&apos;s pension savings.
@@ -48,8 +48,12 @@ export default function About() {
         </div>
         <dl className="self-start border-t" style={{ borderColor: "var(--line)" }}>
           {FACTS.map((f) => (
-            <div key={f.label} className="grid grid-cols-[8.5rem_1fr] gap-4 border-b py-3 text-sm" style={{ borderColor: "var(--line)" }}>
-              <dt className="font-mono text-xs uppercase tracking-[0.08em] leading-5" style={{ color: "var(--ink-3)" }}>
+            <div
+              key={f.label}
+              className="grid gap-1 border-b py-3 text-[15px] sm:grid-cols-[8.5rem_1fr] sm:gap-4 sm:text-sm"
+              style={{ borderColor: "var(--line)" }}
+            >
+              <dt className="font-mono text-[11px] uppercase leading-5 tracking-[0.08em] sm:text-xs" style={{ color: "var(--ink-3)" }}>
                 {f.label}
               </dt>
               <dd className="min-w-0">{f.value}</dd>

@@ -115,13 +115,13 @@ export default function Work() {
       <SectionLabel>Selected work</SectionLabel>
       <ul>
         {PROJECTS.map((p) => (
-          <li key={p.slug} className="group border-t py-10 first:border-t-0 sm:py-12" style={{ borderColor: "var(--line)" }}>
-            <div className="grid gap-6 md:grid-cols-[11rem_1fr]">
-              <div className="font-mono text-xs uppercase tracking-[0.1em]" style={{ color: "var(--ink-3)" }}>
+          <li key={p.slug} className="group border-t py-9 first:border-t-0 first:pt-2 sm:py-12" style={{ borderColor: "var(--line)" }}>
+            <div className="grid gap-3 md:grid-cols-[11rem_1fr] md:gap-6">
+              <div className="font-mono text-[11px] uppercase tracking-[0.1em] sm:text-xs" style={{ color: "var(--ink-3)" }}>
                 {p.years}
               </div>
               <div className="min-w-0">
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-4 sm:gap-y-1">
                   <h3 className="font-display text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-none tracking-[-0.03em] transition-colors group-hover:text-[var(--signal)]">
                     {p.title}
                   </h3>
@@ -129,11 +129,11 @@ export default function Work() {
                     {p.kind}
                   </span>
                 </div>
-                <p className="mt-4 max-w-[62ch] leading-relaxed" style={{ color: "var(--ink-2)" }}>
+                <p className="mt-4 max-w-[62ch] text-[0.975rem] leading-relaxed sm:text-base" style={{ color: "var(--ink-2)" }}>
                   {p.summary}
                 </p>
                 {p.figures.length > 0 && (
-                  <dl className="mt-7 grid max-w-[40rem] grid-cols-3 gap-4">
+                  <dl className="mt-6 grid max-w-[40rem] grid-cols-3 gap-3 rounded-xl p-4 sm:mt-7 sm:gap-4 sm:rounded-none sm:bg-transparent sm:p-0 max-sm:bg-[var(--paper-2)]">
                     {p.figures.map((f) => (
                       <div key={f.label} className="min-w-0">
                         <dt className="sr-only">{f.label}</dt>
@@ -147,15 +147,15 @@ export default function Work() {
                     ))}
                   </dl>
                 )}
-                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs">
-                  <span style={{ color: "var(--ink-3)" }}>{p.stack}</span>
+                <div className="mt-5 flex flex-col items-start gap-3 font-mono text-xs sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2">
+                  <span className="leading-relaxed" style={{ color: "var(--ink-3)" }}>{p.stack}</span>
                   {p.link && (
                     <a
                       href={p.link.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="underline decoration-[var(--line)] underline-offset-4 transition-colors hover:decoration-[var(--signal)]"
-                      style={{ color: "var(--signal)" }}
+                      className="max-w-full truncate rounded-full border px-3.5 py-2 transition-colors hover:border-[var(--signal)] sm:rounded-none sm:border-0 sm:p-0 sm:underline sm:decoration-[var(--line)] sm:underline-offset-4 sm:hover:decoration-[var(--signal)]"
+                      style={{ color: "var(--signal)", borderColor: "var(--line)" }}
                     >
                       {p.link.label} ↗
                     </a>

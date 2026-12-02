@@ -39,7 +39,7 @@ export default function Hero({ days, total, until }: Props) {
   }, [days]);
 
   return (
-    <section id="top" className="pt-10 sm:pt-16">
+    <section id="top" className="pt-8 sm:pt-16">
       <h1 className="font-display max-w-[15ch] text-[clamp(2.6rem,7.2vw,6.2rem)] font-semibold leading-[0.95] tracking-[-0.035em] [text-wrap:balance]">
         <span className="tabular" style={{ color: "var(--signal)" }}>
           {n.toLocaleString("en-GB")}
@@ -55,7 +55,7 @@ export default function Hero({ days, total, until }: Props) {
         </p>
         <a
           href="#work"
-          className="group inline-flex items-center gap-2 self-start rounded-full px-5 py-2.5 text-sm font-medium transition-colors sm:self-end"
+          className="group inline-flex items-center gap-2 self-start justify-self-start rounded-full px-5 py-3 text-sm font-medium transition-colors sm:self-end sm:py-2.5"
           style={{ background: "var(--ink)", color: "var(--paper)" }}
         >
           See the work
@@ -65,10 +65,13 @@ export default function Hero({ days, total, until }: Props) {
         </a>
       </div>
 
-      <div className="mt-14">
+      <div className="mt-12 sm:mt-14">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.12em]" style={{ color: "var(--ink-3)" }}>
-          <span>One dot per day since Jan 2023 · darker = more shipped</span>
+          <span>
+            One dot per day since 2023<span className="hidden sm:inline"> · darker = more shipped</span>
+          </span>
           <span className="hidden sm:inline">Move through it · click to send a ripple</span>
+          <span className="sm:hidden">Tap a dot</span>
         </div>
         <CommitField days={days} fromYear={2023} until={until} introMs={INTRO_MS} />
         <p className="mt-6 font-mono text-xs tabular" style={{ color: "var(--ink-2)" }}>
